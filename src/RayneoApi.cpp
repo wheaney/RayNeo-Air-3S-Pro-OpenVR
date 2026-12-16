@@ -896,6 +896,10 @@ RAYNEO_Result Rayneo_Start(RAYNEO_Context ctx, uint32_t /*serviceFlags*/)
                 const libusb_interface_descriptor &id = iface.altsetting[a];
                 if (exactTarget && id.bInterfaceNumber != ctx->targetInterfaceNumber)
                     continue;
+                // RayNeo GT exposes a CDC-ACM interface (0) with an interrupt IN endpoint
+                // ahead of the HID interface (5); only the HID one speaks the IMU protocol.
+                if (!exactTarget && id.bInterfaceClass != LIBUSB_CLASS_HID)
+                    continue;
 
                 uint8_t epIn = 0;
                 uint8_t epOut = 0;
